@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velocity — Master Your Workflow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --surface: #161616;
+            --accent: #c8f03c;
+            --accent-muted: #a5c72d;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --border: #262626;
+            --radius: 12px;
+            --font-heading: 'Syne', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Utils */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 28px;
+            border-radius: 100px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(200, 240, 60, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+            border-color: var(--text-dim);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Navbar */
+        nav {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .mobile-toggle span {
+            width: 25px;
+            height: 2px;
+            background: var(--text-main);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 160px 0 80px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .social-proof {
+            margin-top: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+
+        .stars { color: var(--accent); }
+
+        /* App Mockup UI */
+        .mockup-container {
+            margin: 60px auto 0;
+            max-width: 900px;
+            background: #222;
+            border-radius: 16px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+
+        .mockup-inner {
+            background: var(--bg-color);
+            border-radius: 10px;
+            height: 500px;
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .mockup-sidebar {
+            background: var(--surface);
+            padding: 20px;
+            border-right: 1px solid var(--border);
+        }
+
+        .mockup-item {
+            height: 8px;
+            background: var(--border);
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .mockup-item.active { background: var(--accent); width: 60%; }
+
+        .mockup-content { padding: 30px; }
+
+        .mockup-card {
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mockup-tag {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            background: rgba(200, 240, 60, 0.1);
+            color: var(--accent);
+        }
+
+        /* Logo Bar */
+        .logo-bar {
+            padding: 60px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .logo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .logo-grid span {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Features */
+        .features { padding: 100px 0; }
+
+        .section-header { text-align: center; margin-bottom: 60px; }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            transition: border-color 0.3s;
+        }
+
+        .feature-card:hover { border-color: var(--accent); }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: grid;
+            place-items: center;
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            background: #000;
+            padding: 100px 0;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .testimonial-card {
+            padding: 32px;
+            border-left: 2px solid var(--accent);
+        }
+
+        .testimonial-card p {
+            font-style: italic;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .user-info { font-weight: 600; }
+        .user-role { font-size: 0.8rem; color: var(--accent); }
+
+        /* Pricing */
+        .pricing { padding: 100px 0; }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .price-card {
+            padding: 48px;
+            background: var(--surface);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .price-card.popular {
+            border-color: var(--accent);
+            transform: scale(1.05);
+            z-index: 1;
+        }
+
+        .badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .price { font-size: 3rem; font-weight: 700; margin: 20px 0; }
+
+        .pricing-list { list-style: none; margin: 30px 0; }
+        .pricing-list li { margin-bottom: 12px; color: var(--text-dim); }
+        .pricing-list li::before { content: "✓"; color: var(--accent); margin-right: 10px; }
+
+        /* Footer */
+        footer {
+            padding: 80px 0 40px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-title { font-weight: 700; margin-bottom: 20px; }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a { color: var(--text-dim); text-decoration: none; transition: 0.3s; }
+        .footer-links a:hover { color: var(--accent); }
+
+        /* CTA Section */
+        .final-cta {
+            padding: 120px 0;
+            text-align: center;
+        }
+
+        .final-cta h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links, .nav-auth { display: none; }
+            .mobile-toggle { display: flex; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .mockup-sidebar { display: none; }
+            .mockup-inner { grid-template-columns: 1fr; }
+            .price-card.popular { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="container" style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+            <a href="#" class="logo">Velocity</a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#blog">Blog</a></li>
+            </ul>
+            <div class="nav-auth">
+                <a href="#" class="btn btn-primary">Start free</a>
+            </div>
+            <div class="mobile-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero container reveal">
+        <span style="color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Next-Gen Productivity</span>
+        <h1>Ship projects faster than ever before.</h1>
+        <p>The all-in-one workspace for modern teams. Manage tasks, track progress, and collaborate in real-time without the clutter.</p>
+        <div style="display: flex; gap: 16px; justify-content: center;">
+            <a href="#" class="btn btn-primary">Get Started — It's free</a>
+            <a href="#" class="btn btn-secondary">Watch Demo</a>
+        </div>
+        <div class="social-proof">
+            <div class="stars">★★★★★</div>
+            <span>Trusted by 50,000+ teams worldwide</span>
+        </div>
+
+        <div class="mockup-container reveal">
+            <div class="mockup-inner">
+                <aside class="mockup-sidebar">
+                    <div class="mockup-item active"></div>
+                    <div class="mockup-item" style="width: 80%"></div>
+                    <div class="mockup-item" style="width: 70%"></div>
+                    <div style="margin-top: 40px;">
+                        <div class="mockup-item" style="width: 40%"></div>
+                        <div class="mockup-item" style="width: 50%"></div>
+                    </div>
+                </aside>
+                <main class="mockup-content">
+                    <div style="display:flex; justify-content: space-between; margin-bottom: 30px;">
+                        <div style="height: 20px; width: 150px; background: var(--surface); border-radius: 4px;"></div>
+                        <div style="height: 20px; width: 20px; background: var(--accent); border-radius: 50%;"></div>
+                    </div>
+                    <div class="mockup-card">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div style="width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 4px;"></div>
+                            <div style="height: 10px; width: 120px; background: #333; border-radius: 2px;"></div>
+                        </div>
+                        <span class="mockup-tag">High Priority</span>
+                    </div>
+                    <div class="mockup-card">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div style="width: 16px; height: 16px; border: 2px solid var(--border); border-radius: 4px;"></div>
+                            <div style="height: 10px; width: 180px; background: #333; border-radius: 2px;"></div>
+                        </div>
+                        <span class="mockup-tag" style="background: rgba(255,255,255,0.05); color: #888;">Design</span>
+                    </div>
+                    <div class="mockup-card">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div style="width: 16px; height: 16px; border: 2px solid var(--border); border-radius: 4px;"></div>
+                            <div style="height: 10px; width: 100px; background: #333; border-radius: 2px;"></div>
+                        </div>
+                        <span class="mockup-tag">In Progress</span>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </header>
+
+    <section class="logo-bar">
+        <div class="container">
+            <p style="margin-bottom: 30px; color: var(--text-dim); font-size: 0.9rem;">TRUSTED BY TEAMS AT</p>
+            <div class="logo-grid">
+                <span>NEXUS AI</span>
+                <span>QUANTUM</span>
+                <span>FLUX CORE</span>
+                <span>SENTINEL</span>
+                <span>APEX LABS</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features container">
+        <div class="section-header reveal">
+            <h2 style="font-family: var(--font-heading); font-size: 2.5rem;">Everything you need to scale</h2>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card reveal">
+                <div class="icon-box">T</div>
+                <h3>Unified Timeline</h3>
+                <p>See the big picture and the tiny details in one seamless project view.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="icon-box">A</div>
+                <h3>Smart Automation</h3>
+                <p>Automate repetitive tasks with our drag-and-drop workflow builder.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="icon-box">C</div>
+                <h3>Real-time Chat</h3>
+                <p>Discuss tasks where they happen. No more jumping between Slack and Jira.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="icon-box">D</div>
+                <h3>Global Search</h3>
+                <p>Find any file, message, or task in milliseconds with AI-powered search.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="icon-box">S</div>
+                <h3>Data Security</h3>
+                <p>Enterprise-grade encryption and SOC2 compliance for your peace of mind.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="icon-box">I</div>
+                <h3>Instant Insights</h3>
+                <p>Detailed reports and velocity charts generated automatically for you.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="container">
+            <div class="testimonial-grid">
+                <div class="testimonial-card reveal">
+                    <p>"Velocity changed how we ship products. It's the most intuitive tool I've used in 10 years of product management."</p>
+                    <div class="user-info">Sarah Jenkins</div>
+                    <div class="user-role">Product Manager at Nexus</div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <p>"The automation features alone saved our engineering team 15+ hours every single week. Simply incredible."</p>
+                    <div class="user-info">Marcus Thorne</div>
+                    <div class="user-role">Founder of Flux Core</div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <p>"Beautiful design meets powerful functionality. It's rare to find a tool that designers and devs both love."</p>
+                    <div class="user-info">Elena Rossi</div>
+                    <div class="user-role">Design Lead at Quantum</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="pricing container reveal">
+        <div class="section-header">
+            <h2 style="font-family: var(--font-heading); font-size: 2.5rem;">Simple, fair pricing</h2>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <h3>Starter</h3>
+                <div class="price">$0</div>
+                <p>Perfect for solo builders</p>
+                <ul class="pricing-list">
+                    <li>Unlimited tasks</li>
+                    <li>Up to 3 projects</li>
+                    <li>Basic analytics</li>
+                </ul>
+                <a href="#" class="btn btn-secondary" style="width: 100%; text-align: center;">Get Started</a>
+            </div>
+            <div class="price-card popular">
+                <span class="badge">MOST POPULAR</span>
+                <h3>Professional</h3>
+                <div class="price">$29</div>
+                <p>For growing startup teams</p>
+                <ul class="pricing-list">
+                    <li>Everything in Starter</li>
+                    <li>Unlimited projects</li>
+                    <li>Advanced Automation</li>
+                    <li>Custom Workflows</li>
+                </ul>
+                <a href="#" class="btn btn-primary" style="width: 100%; text-align: center;">Start 14-day Trial</a>
+            </div>
+            <div class="price-card">
+                <h3>Enterprise</h3>
+                <div class="price">Custom</div>
+                <p>For large organizations</p>
+                <ul class="pricing-list">
+                    <li>Unlimited everything</li>
+                    <li>Dedicated support</li>
+                    <li>SAML & SSO</li>
+                    <li>Custom onboarding</li>
+                </ul>
+                <a href="#" class="btn btn-secondary" style="width: 100%; text-align: center;">Contact Sales</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta reveal">
+        <div class="container">
+            <h2>Ready to move faster?</h2>
+            <a href="#" class="btn btn-primary" style="font-size: 1.2rem; padding: 20px 40px;">Join Velocity Today</a>
+            <p style="margin-top: 20px; color: var(--text-dim);">No credit card needed. Cancel anytime.</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#" class="logo" style="margin-bottom: 20px; display: block;">Velocity</a>
+                    <p style="color: var(--text-dim);">The operating system for modern business. Built for builders, by builders.</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Product</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Features</a></li>
+                        <li><a href="#">Security</a></li>
+                        <li><a href="#">Releases</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Privacy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Community</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div style="padding-top: 40px; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 0.9rem;">
+                &copy; 2026 Velocity SaaS Inc. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Mobile Menu Toggle (Simplified)
+        document.querySelector('.mobile-toggle').addEventListener('click', () => {
+            alert('Mobile menu clicked! In a full build, this would slide out a menu.');
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
